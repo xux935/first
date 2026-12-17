@@ -1,0 +1,1052 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="轻工具箱 Pocket Tools：JSON、Base64、URL、时间戳、文本、颜色、密码、UUID 与哈希等常用小工具，全部在浏览器本地运行。">
+<link rel="icon" href="data:,">
+<title>轻工具箱 · Pocket Tools</title>
+<style>
+  :root{
+    --bg:#edf0f3; --surface:#ffffff; --surface-2:#f4f7f8; --ink:#17202a; --muted:#5b6b7a;
+    --line:#d7dee5; --accent:#0f766e; --accent-ink:#ffffff; --accent-soft:#e0f2f0;
+    --amber:#b45309; --amber-soft:#fdf0dd; --danger:#b42318; --danger-soft:#fdecea;
+    --ok:#067647; --ok-soft:#e6f4ec; --code-bg:#0e1a22; --code-ink:#d7f0e8;
+    --shadow:0 1px 2px rgba(23,32,42,.06),0 8px 24px rgba(23,32,42,.06);
+    --radius:16px;
+  }
+  html[data-theme="dark"]{
+    --bg:#0e1319; --surface:#161e28; --surface-2:#1c2633; --ink:#e8eef4; --muted:#9db0c0;
+    --line:#2a3746; --accent:#2dd4bf; --accent-ink:#06231f; --accent-soft:#123b37;
+    --amber:#fbbf24; --amber-soft:#3a2c10; --danger:#fda29b; --danger-soft:#3d1a16;
+    --ok:#6ce9a6; --ok-soft:#123527; --code-bg:#0a1118; --code-ink:#c9ecdf;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+    line-height:1.55;-webkit-font-smoothing:antialiased;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px 56px}
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  :focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+  .mono,textarea.output,input.output{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
+
+  /* ---------- header ---------- */
+  header.top{
+    display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+    padding:22px 0 18px;border-bottom:1px solid var(--line);
+  }
+  .brand{display:flex;align-items:center;gap:12px;margin-right:auto;min-width:0}
+  .brand-mark{
+    width:44px;height:44px;flex:0 0 44px;border-radius:12px;background:var(--accent);color:var(--accent-ink);
+    display:grid;place-items:center;font-weight:800;font-size:19px;letter-spacing:-.5px;
+  }
+  .brand h1{font-size:21px;margin:0;letter-spacing:-.3px;line-height:1.2}
+  .brand p{margin:2px 0 0;color:var(--muted);font-size:13px}
+  .btn{
+    min-height:40px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);
+    background:var(--surface);color:var(--ink);font-size:14px;font-weight:600;
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;
+    transition:background .15s,border-color .15s,transform .05s;
+  }
+  .btn:hover{border-color:var(--accent);color:var(--accent)}
+  html[data-theme="dark"] .btn:hover{color:var(--accent)}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .btn.primary:hover{filter:brightness(1.07);color:var(--accent-ink)}
+  .btn.small{min-height:38px;padding:6px 12px;font-size:13px;border-radius:9px}
+  .btn.ghost{background:transparent}
+
+  /* ---------- hero / search ---------- */
+  .hero{padding:30px 0 6px;max-width:760px}
+  .hero h2{font-size:clamp(26px,4.5vw,38px);line-height:1.18;margin:0 0 10px;letter-spacing:-.6px}
+  .hero h2 .hl{color:var(--accent)}
+  .hero p.lead{margin:0;color:var(--muted);font-size:16px}
+  .notice{
+    margin-top:18px;display:flex;gap:10px;align-items:flex-start;
+    background:var(--accent-soft);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;
+  }
+  .notice svg{flex:0 0 18px;margin-top:2px;color:var(--accent)}
+  .notice strong{font-weight:700}
+  .search-row{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+  .search-box{position:relative;flex:1 1 280px}
+  .search-box svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+  .search-box input{
+    width:100%;min-height:48px;padding:10px 14px 10px 40px;border-radius:12px;
+    border:1px solid var(--line);background:var(--surface);font-size:15px;
+  }
+  .search-box input::placeholder{color:var(--muted)}
+  .cats{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;align-items:center}
+  .cat{
+    min-height:38px;padding:7px 15px;border-radius:999px;border:1px solid var(--line);
+    background:var(--surface);font-size:14px;font-weight:600;color:var(--muted);
+  }
+  .cat:hover{color:var(--ink);border-color:var(--accent)}
+  .cat[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .count{margin-left:auto;color:var(--muted);font-size:13px}
+
+  /* ---------- tool grid ---------- */
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:22px;align-items:start}
+  .tool{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:20px;min-width:0;
+  }
+  .tool.wide{grid-column:span 2}
+  .tool[hidden]{display:none}
+  .tool-head{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px}
+  .tool-icon{
+    width:40px;height:40px;flex:0 0 40px;border-radius:10px;background:var(--surface-2);
+    border:1px solid var(--line);display:grid;place-items:center;
+    font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;font-weight:700;color:var(--accent);
+  }
+  .tool-head h3{margin:0;font-size:17px;letter-spacing:-.2px}
+  .tool-head p{margin:2px 0 0;color:var(--muted);font-size:13px}
+  .tag{
+    margin-left:auto;flex:0 0 auto;font-size:12px;font-weight:700;color:var(--amber);
+    background:var(--amber-soft);padding:3px 9px;border-radius:999px;
+  }
+  label.field{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}
+  label.field:first-of-type{margin-top:0}
+  textarea,input[type="text"],input[type="number"],input[type="datetime-local"],select{
+    width:100%;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);
+    padding:10px 12px;font-size:14px;min-height:42px;
+  }
+  textarea{resize:vertical;line-height:1.5}
+  textarea.output,input.output{background:var(--code-bg);color:var(--code-ink);border-color:var(--code-bg)}
+  textarea.output::placeholder,input.output::placeholder{color:#7d97a5}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .actions .spacer{flex:1}
+  .status{min-height:22px;margin:10px 0 0;font-size:13px;color:var(--muted)}
+  .status.ok{color:var(--ok)}
+  .status.err{color:var(--danger);background:var(--danger-soft);border-radius:8px;padding:7px 10px}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .row>*{flex:1 1 140px;min-width:0}
+  .row .narrow{flex:0 1 150px}
+  .hint{font-size:12.5px;color:var(--muted);margin:8px 0 0}
+  .checks{display:flex;gap:8px 18px;flex-wrap:wrap;margin-top:12px}
+  .checks label{display:inline-flex;align-items:center;gap:7px;font-size:14px;min-height:36px;cursor:pointer;padding:2px 0}
+  .checks input[type="checkbox"]{width:18px;height:18px;accent-color:var(--accent);margin:0}
+  input[type="range"]{width:100%;accent-color:var(--accent);min-height:36px;margin:0}
+  .range-row{display:flex;align-items:center;gap:14px}
+  .range-row input[type="range"]{flex:1}
+  .range-row input[type="number"]{width:76px;flex:0 0 76px;text-align:center}
+
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+  .stat{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:9px 6px;text-align:center}
+  .stat b{display:block;font-size:17px;line-height:1.25;font-variant-numeric:tabular-nums}
+  .stat span{font-size:12px;color:var(--muted)}
+
+  .swatch-row{display:flex;gap:14px;align-items:stretch;margin-top:12px}
+  .swatch{
+    flex:0 0 92px;border-radius:12px;border:1px solid var(--line);min-height:92px;
+    display:flex;align-items:flex-end;padding:8px;font-size:12px;font-weight:700;
+    font-family:ui-monospace,Menlo,Consolas,monospace;background:#0f766e;color:#fff;
+  }
+  .swatch-row textarea{flex:1;min-width:0}
+  input[type="color"]{
+    width:100%;min-height:42px;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface-2);padding:4px;cursor:pointer;
+  }
+  .meter{height:8px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden;margin-top:12px}
+  .meter i{display:block;height:100%;width:0;background:var(--accent);border-radius:999px;transition:width .25s}
+
+  .empty{
+    grid-column:span 2;text-align:center;padding:48px 20px;color:var(--muted);
+    background:var(--surface);border:1px dashed var(--line);border-radius:var(--radius);
+  }
+  .empty[hidden]{display:none}
+  .empty b{color:var(--ink);font-size:16px;display:block;margin-bottom:4px}
+
+  /* ---------- readme / footer ---------- */
+  .readme{margin-top:26px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px}
+  .readme h2{margin:0 0 6px;font-size:19px;letter-spacing:-.3px}
+  .readme p{margin:0;color:var(--muted);font-size:14px;max-width:720px}
+  .readme .actions{margin-top:16px}
+  details{margin-top:16px;border-top:1px solid var(--line);padding-top:6px}
+  summary{min-height:40px;display:flex;align-items:center;cursor:pointer;font-weight:700;font-size:14px}
+  pre.readme-text{
+    background:var(--code-bg);color:var(--code-ink);border-radius:12px;padding:16px;
+    font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.65;
+    white-space:pre-wrap;word-break:break-word;max-height:460px;overflow:auto;margin:8px 0 4px;
+  }
+  footer{margin-top:30px;border-top:1px solid var(--line);padding-top:18px;color:var(--muted);font-size:13px}
+  footer p{margin:0 0 6px}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+  @media (max-width:820px){
+    .grid{grid-template-columns:minmax(0,1fr)}
+    .tool.wide,.empty{grid-column:span 1}
+    .stats{grid-template-columns:repeat(4,1fr)}
+  }
+  @media (max-width:520px){
+    .wrap{padding:0 14px 44px}
+    .tool{padding:16px}
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .count{margin-left:0;width:100%}
+    .brand p{display:none}
+    .swatch{flex-basis:72px}
+    header.top{gap:10px}
+    .btn{padding:8px 12px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">{ }</div>
+      <div>
+        <h1>轻工具箱 · Pocket Tools</h1>
+        <p>一个 HTML 文件，装下日常小工具</p>
+      </div>
+    </div>
+    <button class="btn" id="theme-btn" type="button" aria-label="切换深色或浅色主题">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+      <span id="theme-label">深色</span>
+    </button>
+    <a class="btn" href="#readme">README</a>
+  </header>
+
+  <section class="hero" aria-labelledby="hero-title">
+    <h2 id="hero-title">常用小工具，<span class="hl">打开就能用</span>。</h2>
+    <p class="lead">JSON、编码、时间戳、文本、颜色、密码、UUID、哈希——九个工具都在这一个页面里，不用安装，不用注册。</p>
+    <div class="notice" role="note">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10Z"/><path d="m9 11.5 2 2 4-4.5"/></svg>
+      <div><strong>所有计算在浏览器本地完成</strong>，不上传、不保存你的输入，也不加载任何第三方资源；仅主题偏好会存放在本机。请勿将本工具用于钓鱼、冒充、垃圾信息等违规用途。</div>
+    </div>
+    <div class="search-row">
+      <div class="search-box">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <label class="sr-only" for="search">搜索工具</label>
+        <input id="search" type="text" placeholder="搜索工具，例如：json、密码、时间戳、颜色…" autocomplete="off">
+      </div>
+    </div>
+    <nav class="cats" aria-label="工具分类">
+      <button class="cat" type="button" data-cat="all" aria-pressed="true">全部</button>
+      <button class="cat" type="button" data-cat="data" aria-pressed="false">数据</button>
+      <button class="cat" type="button" data-cat="encode" aria-pressed="false">编码</button>
+      <button class="cat" type="button" data-cat="time" aria-pressed="false">时间</button>
+      <button class="cat" type="button" data-cat="text" aria-pressed="false">文本</button>
+      <button class="cat" type="button" data-cat="design" aria-pressed="false">设计</button>
+      <button class="cat" type="button" data-cat="security" aria-pressed="false">安全</button>
+      <span class="count" id="tool-count" role="status" aria-live="polite"></span>
+    </nav>
+  </section>
+
+  <main class="grid" id="grid">
+
+    <!-- JSON -->
+    <section class="tool wide" data-category="data" data-search="json 格式化 压缩 校验 format minify validate 数据">
+      <div class="tool-head">
+        <div class="tool-icon" aria-hidden="true">{ }</div>
+        <div><h3>JSON 格式化</h3><p>格式化、压缩与语法校验，错误位置一目了然</p></div>
+        <span class="tag">数据</span>
+      </div>
+      <label class="field" for="json-in">输入 JSON</label>
+      <textarea id="json-in" rows="6" spellcheck="false" placeholder='{"name":"轻工具箱","tools":9,"local":true}'></textarea>
+      <div class="actions">
+        <button class="btn primary small" type="button" id="json-format">格式化</button>
+        <button class="btn small" type="button" id="json-minify">压缩</button>
+        <button class="btn small" type="button" id="json-validate">仅校验</button>
+        <span class="spacer"></span>
+        <button class="btn small ghost" type="button" data-copy="json-out">复制结果</button>
+        <button class="btn small ghost" type="button" data-clear>清空</button>
+      </div>
+      <label class="field" for="json-out">结果</label>
+      <textarea class="output" id="json-out" rows="6" readonly spellcheck="false" placeholder="处理结果会出现在这里"></textarea>
+      <p class="status" id="json-status" role="status" aria-live="polite"></p>
+    </section>
+
+    <!-- Base64 -->
+    <section class="tool" data-category="encode" data-search="base64 编码 解码 encode decode utf-8 中文">
+      <div class="tool-head">
+        <div class="tool-icon" aria-hidden="true">B64</div>
+        <div><h3>Base64 编解码</h3><p>UTF-8 安全，中文和 emoji 不会乱码</p></div>
+        <span class="tag">编码</span>
+      </div>
+      <label class="field" for="b64-in">输入文本或 Base64</label>
+      <textarea id="b64-in" rows="4" spellcheck="false" placeholder="例如：你好，世界 👋"></textarea>
+      <div class="actions">
+        <button class="btn primary small" type="button" id="b64-encode">编码</button>
+        <button class="btn small" type="button" id="b64-decode">解码</button>
+        <span class="spacer"></span>
+        <button class="btn small ghost" type="button" data-copy="b64-out">复制结果</button>
+        <button class="btn small ghost" type="button" data-clear>清空</button>
+      </div>
+      <label class="field" for="b64-out">结果</label>
+      <textarea class="output" id="b64-out" rows="4" readonly spellcheck="false" placeholder="处理结果会出现在这里"></textarea>
+      <p class="status" id="b64-status" role="status" aria-live="polite"></p>
+    </section>
+
+    <!-- URL -->
+    <section class="tool" data-category="encode" data-search="url 编码 解码 encodeuricomponent 百分号 参数">
+      <div class="tool-head">
+        <div class="tool-icon" aria-hidden="true">%20</div>
+        <div><h3>URL 组件编解码</h3><p>对查询参数等组件做百分号编码</p></div>
+        <span class="tag">编码</span>
+      </div>
+      <label class="field" for="url-in">输入文本或已编码字符串</label>
+      <textarea id="url-in" rows="4" spellcheck="false" placeholder="例如：关键词=轻工具箱&页=1"></textarea>
+      <div class="actions">
+        <button class="btn primary small" type="button" id="url-encode">编码</button>
+        <button class="btn small" type="button" id="url-decode">解码</button>
+        <span class="spacer"></span>
+        <button class="btn small ghost" type="button" data-copy="url-out">复制结果</button>
+        <button class="btn small ghost" type="button" data-clear>清空</button>
+      </div>
+      <label class="field" for="url-out">结果</label>
+      <textarea class="output" id="url-out" rows="4" readonly spellcheck="false" placeholder="处理结果会出现在这里"></textarea>
+      <p class="hint">使用 encodeURIComponent / decodeURIComponent，适合处理单个参数值；整条链接请逐段处理。</p>
+      <p class="status" id="url-status" role="status" aria-live="polite"></p>
+    </section>
+
+    <!-- Timestamp -->
+    <section class="tool wide" data-category="time" data-search="时间戳 timestamp 日期 转换 秒 毫秒 unix epoch">
+      <div class="tool-head">
+        <div class="tool-icon" aria-hidden="true">◷</div>
+        <div><h3>时间戳与日期互转</h3><p>秒 / 毫秒自动识别，按你所在时区显示</p></div>
+        <span class="tag">时间</span>
+      </div>
+      <div class="row">
+        <div>
+          <label class="field" for="ts-in">时间戳</label>
+          <input type="text" id="ts-in" inputmode="numeric" autocomplete="off" placeholder="例如：1765987200">
+        </div>
+        <div class="narrow">
+          <label class="field" for="ts-unit">单位</label>
+          <select id="ts-unit">
+            <option value="auto" selected>自动识别</option>
+            <option value="s">秒</option>
+            <option value="ms">毫秒</option>
+          </select>
+        </div>
+        <div>
+          <label class="field" for="dt-in">日期时间（本地）</label>
+          <input type="datetime-local" id="dt-in" step="1">
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn primary small" type="button" id="ts-to-date">时间戳 → 日期</button>
+        <button class="btn small" type="button" id="date-to-ts">日期 → 时间戳</button>
+        <button class="btn small" type="button" id="ts-now">填入当前时间</button>
+        <span class="spacer"></span>
+        <button class="btn small ghost" type="button" data-copy="ts-out">复制结果</button>
+        <button class="btn small ghost" type="button" data-clear>清空</button>
+      </div>
+      <label class="field" for="ts-out">结果</label>
+      <textarea class="output" id="ts-out" rows="5" readonly spellcheck="false" placeholder="转换结果会出现在这里"></textarea>
+      <p class="status" id="ts-status" role="status" aria-live="polite"></p>
+    </section>
+
+    <!-- Text -->
+    <section class="tool wide" data-category="text" data-search="文本 统计 字数 行 去重 排序 去空行 大小写 整理">
+      <div class="tool-head">
+        <div class="tool-icon" aria-hidden="true">Aa</div>
+        <div><h3>文本统计与按行整理</h3><p>字数统计，以及去空行、去重、排序、大小写转换</p></div>
+        <span class="tag">文本</span>
+      </div>
+      <label class="field" for="text-in">输入文本</label>
+      <textarea id="text-in" rows="6" spellcheck="false" placeholder="粘贴一段文本，或一行一条的清单…"></textarea>
+      <div class="stats" aria-label="文本统计">
+        <div class="stat"><b id="st-chars">0</b><span>字符</span></div>
+        <div class="stat"><b id="st-nospace">0</b><span>不含空白</span></div>
+        <div class="stat"><b id="st-hanzi">0</b><span>汉字</span></div>
+        <div class="stat"><b id="st-words">0</b><span>词 / 单词</span></div>
+        <div class="stat"><b id="st-lines">0</b><span>行</span></div>
+        <div class="stat"><b id="st-paras">0</b><span>段落</span></div>
+        <div class="stat"><b id="st-bytes">0</b><span>UTF-8 字节</span></div>
+        <div class="stat"><b id="st-unique">0</b><span>不重复行</span></div>
+      </div>
+      <div class="actions">
+        <button class="btn small" type="button" data-text-op="trim-lines">每行去首尾空格</button>
+        <button class="btn small" type="button" data-text-op="drop-empty">去空行</button>
+        <button class="btn small" type="button" data-text-op="dedupe">按行去重</button>
+        <button class="btn small" type="button" data-text-op="sort-asc">排序 A→Z</button>
+        <button class="btn small" type="button" data-text-op="sort-desc">排序 Z→A</button>
+        <button class="btn small" type="button" data-text-op="upper">转大写</button>
+        <button class="btn small" type="button" data-text-op="lower">转小写</button>
+        <span class="spacer"></span>
+        <button class="btn small ghost" type="button" data-copy="text-out">复制结果</button>
+        <button class="btn small ghost" type="button" data-clear>清空</button>
+      </div>
+      <label class="field" for="text-out">整理结果</label>
+      <textarea class="output" id="text-out" rows="6" readonly spellcheck="false" placeholder="整理后的文本会出现在这里"></textarea>
+      <p class="status" id="text-status" role="status" aria-live="polite"></p>
+    </section>
+
+    <!-- Color -->
+    <section class="tool" data-category="design" data-search="颜色 color hex rgb hsl 转换 取色 设计">
+      <div class="tool-head">
+        <div class="tool-icon" aria-hidden="true">#</div>
+        <div><h3>颜色转换</h3><p>HEX / RGB / HSL 互转，附预览与文字色建议</p></div>
+        <span class="tag">设计</span>
+      </div>
+      <div class="row">
+        <div>
+          <label class="field" for="color-in">颜色值</label>
+          <input type="text" id="color-in" class="mono" autocomplete="off" spellcheck="false" value="#0f766e" placeholder="#0f766e / rgb(15,118,110) / hsl(175,77%,26%)">
+        </div>
+        <div class="narrow">
+          <label class="field" for="color-picker">取色器</label>
+          <input type="color" id="color-picker" value="#0f766e" aria-label="用取色器选择颜色">
+        </div>
+      </div>
+      <div class="swatch-row">
+        <div class="swatch" id="color-swatch" aria-hidden="true">#0F766E</div>
+        <textarea class="output" id="color-out" rows="5" readonly spellcheck="false" aria-label="颜色转换结果"></textarea>
+      </div>
+      <div class="actions">
+        <button class="btn primary small" type="button" id="color-convert">转换</button>
+        <span class="spacer"></span>
+        <button class="btn small ghost" type="button" data-copy="color-out">复制结果</button>
+        <button class="btn small ghost" type="button" data-clear>清空</button>
+      </div>
+      <p class="status" id="color-status" role="status" aria-live="polite"></p>
+    </section>
+
+    <!-- Password -->
+    <section class="tool" data-category="security" data-search="密码 password 随机 生成 强密码 安全">
+      <div class="tool-head">
+        <div class="tool-icon" aria-hidden="true">•••</div>
+        <div><h3>随机密码生成</h3><p>使用浏览器加密随机源，本地生成</p></div>
+        <span class="tag">安全</span>
+      </div>
+      <label class="field" for="pwd-len">长度：<span id="pwd-len-label">16</span> 位</label>
+      <div class="range-row">
+        <input type="range" id="pwd-len" min="8" max="64" step="1" value="16" aria-label="密码长度">
+        <input type="number" id="pwd-len-num" min="8" max="64" step="1" value="16" data-keep aria-label="密码长度数值">
+      </div>
+      <div class="checks">
+        <label><input type="checkbox" id="pwd-lower" checked>小写字母</label>
+        <label><input type="checkbox" id="pwd-upper" checked>大写字母</label>
+        <label><input type="checkbox" id="pwd-digit" checked>数字</label>
+        <label><input type="checkbox" id="pwd-symbol" checked>符号</label>
+        <label><input type="checkbox" id="pwd-ambiguous">排除易混淆字符</label>
+      </div>
+      <div class="actions">
+        <button class="btn primary small" type="button" id="pwd-gen">生成密码</button>
+        <span class="spacer"></span>
+        <button class="btn small ghost" type="button" data-copy="pwd-out">复制密码</button>
+        <button class="btn small ghost" type="button" data-clear>清空</button>
+      </div>
+      <label class="field" for="pwd-out">生成的密码</label>
+      <input type="text" class="output" id="pwd-out" readonly autocomplete="off" spellcheck="false" placeholder="点击「生成密码」">
+      <div class="meter" aria-hidden="true"><i id="pwd-meter"></i></div>
+      <p class="status" id="pwd-status" role="status" aria-live="polite"></p>
+      <p class="hint">生成后请存入密码管理器，不要把密码发给任何人，也不要在多个网站重复使用。</p>
+    </section>
+
+    <!-- UUID -->
+    <section class="tool" data-category="security" data-search="uuid guid v4 生成 唯一标识 id">
+      <div class="tool-head">
+        <div class="tool-icon" aria-hidden="true">ID</div>
+        <div><h3>UUID v4 生成</h3><p>批量生成随机 UUID，可选大写与去连字符</p></div>
+        <span class="tag">安全</span>
+      </div>
+      <div class="row">
+        <div class="narrow">
+          <label class="field" for="uuid-count">数量（1–50）</label>
+          <input type="number" id="uuid-count" min="1" max="50" step="1" value="5" data-keep>
+        </div>
+      </div>
+      <div class="checks">
+        <label><input type="checkbox" id="uuid-upper">大写</label>
+        <label><input type="checkbox" id="uuid-nohyphen">去掉连字符</label>
+      </div>
+      <div class="actions">
+        <button class="btn primary small" type="button" id="uuid-gen">生成 UUID</button>
+        <span class="spacer"></span>
+        <button class="btn small ghost" type="button" data-copy="uuid-out">复制全部</button>
+        <button class="btn small ghost" type="button" data-clear>清空</button>
+      </div>
+      <label class="field" for="uuid-out">结果</label>
+      <textarea class="output" id="uuid-out" rows="5" readonly spellcheck="false" placeholder="生成的 UUID 会出现在这里"></textarea>
+      <p class="status" id="uuid-status" role="status" aria-live="polite"></p>
+    </section>
+
+    <!-- Hash -->
+    <section class="tool" data-category="security" data-search="哈希 hash sha256 sha-256 sha512 sha1 摘要 指纹">
+      <div class="tool-head">
+        <div class="tool-icon" aria-hidden="true">Σ</div>
+        <div><h3>文本哈希</h3><p>SHA-256 / 384 / 512 / 1 摘要计算</p></div>
+        <span class="tag">安全</span>
+      </div>
+      <label class="field" for="hash-in">输入文本</label>
+      <textarea id="hash-in" rows="4" spellcheck="false" placeholder="输入要计算哈希的文本…"></textarea>
+      <div class="row">
+        <div class="narrow">
+          <label class="field" for="hash-algo">算法</label>
+          <select id="hash-algo">
+            <option value="SHA-256" selected>SHA-256</option>
+            <option value="SHA-384">SHA-384</option>
+            <option value="SHA-512">SHA-512</option>
+            <option value="SHA-1">SHA-1（仅兼容旧系统）</option>
+          </select>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn primary small" type="button" id="hash-gen">计算哈希</button>
+        <span class="spacer"></span>
+        <button class="btn small ghost" type="button" data-copy="hash-out">复制结果</button>
+        <button class="btn small ghost" type="button" data-clear>清空</button>
+      </div>
+      <label class="field" for="hash-out">哈希值（十六进制）</label>
+      <textarea class="output" id="hash-out" rows="3" readonly spellcheck="false" placeholder="哈希值会出现在这里"></textarea>
+      <p class="hint">哈希是单向摘要，不能还原原文；SHA-1 已不适合安全场景，新项目请用 SHA-256 及以上。</p>
+      <p class="status" id="hash-status" role="status" aria-live="polite"></p>
+    </section>
+
+    <div class="empty" id="empty" hidden>
+      <b>没有匹配的工具</b>
+      换个关键词，或切换到「全部」分类试试。
+    </div>
+  </main>
+
+  <!-- README -->
+  <section class="readme" id="readme" aria-labelledby="readme-title">
+    <h2 id="readme-title">配套 README.md</h2>
+    <p>下面这份 README 与本站一起准备好了：介绍功能、本地运行与 GitHub Pages 部署步骤、隐私说明和合理使用约定。复制或下载后，把它和 <span class="mono">index.html</span> 一起放进仓库根目录即可。</p>
+    <div class="actions">
+      <button class="btn primary" type="button" id="readme-download">下载 README.md</button>
+      <button class="btn" type="button" id="readme-copy">复制 README 内容</button>
+    </div>
+    <p class="status" id="readme-status" role="status" aria-live="polite"></p>
+    <details>
+      <summary>预览 README 全文</summary>
+      <pre class="readme-text" id="readme-text" tabindex="0"></pre>
+    </details>
+  </section>
+
+  <footer>
+    <p><strong>隐私：</strong>所有计算在浏览器本地完成；本站不上传、不保存你的输入，不加载 CDN、字体、图片、统计或任何第三方请求。唯一保存在本机的是深色 / 浅色主题偏好。</p>
+    <p><strong>合理使用：</strong>请勿将本工具用于钓鱼、冒充、垃圾信息、绕过安全措施等违规用途；生成的密码与哈希请自行妥善保管。</p>
+    <p>轻工具箱 · Pocket Tools — 单文件 HTML，无构建步骤，离线打开也能用。</p>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var $$ = function(sel, root){ return Array.prototype.slice.call((root||document).querySelectorAll(sel)); };
+
+  /* ---------- theme ---------- */
+  var themeBtn = $("theme-btn"), themeLabel = $("theme-label");
+  function applyTheme(t){
+    document.documentElement.setAttribute("data-theme", t);
+    themeLabel.textContent = (t === "dark") ? "浅色" : "深色";
+    themeBtn.setAttribute("aria-label", (t === "dark") ? "切换到浅色主题" : "切换到深色主题");
+  }
+  var saved = null;
+  try { saved = window.localStorage.getItem("pocket-tools-theme"); } catch(e){}
+  if (saved === "dark" || saved === "light") applyTheme(saved);
+  else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) applyTheme("dark");
+  else applyTheme("light");
+  themeBtn.addEventListener("click", function(){
+    var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    applyTheme(next);
+    try { window.localStorage.setItem("pocket-tools-theme", next); } catch(e){}
+  });
+
+  /* ---------- status / copy / clear helpers ---------- */
+  function setStatus(id, msg, kind){
+    var el = $(id); if(!el) return;
+    el.textContent = msg || "";
+    el.className = "status" + (kind ? " " + kind : "");
+  }
+  function statusInCard(card, msg, kind){
+    var el = card.querySelector(".status"); if(!el) return;
+    el.textContent = msg || "";
+    el.className = "status" + (kind ? " " + kind : "");
+  }
+  function copyText(text, card){
+    if(!text){ statusInCard(card, "还没有可复制的内容，先运行一次工具吧。", "err"); return; }
+    function done(){ statusInCard(card, "已复制到剪贴板。", "ok"); }
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly","");
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch(e){}
+      document.body.removeChild(ta);
+      if(ok) done();
+      else statusInCard(card, "复制失败，请长按或选中结果手动复制。", "err");
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else fallback();
+  }
+  $$("[data-copy]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var target = $(btn.getAttribute("data-copy"));
+      copyText(target ? target.value : "", btn.closest(".tool") || document.body);
+    });
+  });
+  $$("[data-clear]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var card = btn.closest(".tool"); if(!card) return;
+      $$("textarea, input[type='text'], input[type='datetime-local']", card).forEach(function(el){ el.value = ""; });
+      $$("input[type='number']:not([data-keep])", card).forEach(function(el){ el.value = ""; });
+      var meter = card.querySelector(".meter i"); if(meter) meter.style.width = "0";
+      statusInCard(card, "已清空。", "ok");
+      var first = card.querySelector("textarea, input[type='text']");
+      if(first) first.dispatchEvent(new Event("input", {bubbles:true}));
+      if(card.querySelector("#text-in")) updateTextStats();
+    });
+  });
+
+  /* ---------- search & categories ---------- */
+  var tools = $$(".tool");
+  var activeCat = "all";
+  function applyFilter(){
+    var q = $("search").value.trim().toLowerCase();
+    var visible = 0;
+    tools.forEach(function(card){
+      var matchCat = activeCat === "all" || card.getAttribute("data-category") === activeCat;
+      var hay = (card.getAttribute("data-search") + " " + card.querySelector("h3").textContent).toLowerCase();
+      var matchQ = !q || hay.indexOf(q) !== -1;
+      var show = matchCat && matchQ;
+      card.hidden = !show;
+      if(show) visible++;
+    });
+    $("empty").hidden = visible !== 0;
+    $("tool-count").textContent = "共 " + visible + " 个工具";
+  }
+  $("search").addEventListener("input", applyFilter);
+  $$(".cat").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      activeCat = btn.getAttribute("data-cat");
+      $$(".cat").forEach(function(b){ b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
+      applyFilter();
+    });
+  });
+  applyFilter();
+
+  /* ---------- JSON ---------- */
+  function jsonParse(){
+    var raw = $("json-in").value.trim();
+    if(!raw) throw new Error("请先粘贴 JSON 内容。");
+    return JSON.parse(raw);
+  }
+  function jsonDescribe(v){
+    if(Array.isArray(v)) return "数组，共 " + v.length + " 个元素";
+    if(v && typeof v === "object") return "对象，共 " + Object.keys(v).length + " 个键";
+    return "类型：" + (v === null ? "null" : typeof v);
+  }
+  function jsonRun(mode){
+    try{
+      var v = jsonParse();
+      if(mode === "format") $("json-out").value = JSON.stringify(v, null, 2);
+      if(mode === "minify") $("json-out").value = JSON.stringify(v);
+      if(mode === "validate") $("json-out").value = JSON.stringify(v, null, 2);
+      setStatus("json-status", "校验通过 · " + jsonDescribe(v) + "。", "ok");
+    }catch(e){
+      $("json-out").value = "";
+      setStatus("json-status", "JSON 有误：" + e.message, "err");
+    }
+  }
+  $("json-format").addEventListener("click", function(){ jsonRun("format"); });
+  $("json-minify").addEventListener("click", function(){ jsonRun("minify"); });
+  $("json-validate").addEventListener("click", function(){ jsonRun("validate"); });
+
+  /* ---------- Base64 (UTF-8 safe) ---------- */
+  $("b64-encode").addEventListener("click", function(){
+    var text = $("b64-in").value;
+    if(!text){ setStatus("b64-status", "请先输入要编码的文本。", "err"); return; }
+    try{
+      var bytes = new TextEncoder().encode(text);
+      var bin = "";
+      bytes.forEach(function(b){ bin += String.fromCharCode(b); });
+      $("b64-out").value = btoa(bin);
+      setStatus("b64-status", "编码完成（UTF-8）。", "ok");
+    }catch(e){ setStatus("b64-status", "编码失败：" + e.message, "err"); }
+  });
+  $("b64-decode").addEventListener("click", function(){
+    var raw = $("b64-in").value.replace(/\s+/g, "");
+    if(!raw){ setStatus("b64-status", "请先输入要解码的 Base64。", "err"); return; }
+    try{
+      var norm = raw.replace(/-/g, "+").replace(/_/g, "/");
+      while(norm.length % 4) norm += "=";
+      var bin = atob(norm);
+      var bytes = new Uint8Array(bin.length);
+      for(var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      $("b64-out").value = new TextDecoder("utf-8", {fatal:true}).decode(bytes);
+      setStatus("b64-status", "解码完成（UTF-8）。", "ok");
+    }catch(e){
+      $("b64-out").value = "";
+      setStatus("b64-status", "解码失败：输入不是有效的 Base64，或解码后不是 UTF-8 文本。", "err");
+    }
+  });
+
+  /* ---------- URL ---------- */
+  $("url-encode").addEventListener("click", function(){
+    var text = $("url-in").value;
+    if(!text){ setStatus("url-status", "请先输入要编码的文本。", "err"); return; }
+    $("url-out").value = encodeURIComponent(text);
+    setStatus("url-status", "编码完成。", "ok");
+  });
+  $("url-decode").addEventListener("click", function(){
+    var text = $("url-in").value.trim();
+    if(!text){ setStatus("url-status", "请先输入要解码的字符串。", "err"); return; }
+    try{
+      $("url-out").value = decodeURIComponent(text);
+      setStatus("url-status", "解码完成。", "ok");
+    }catch(e){
+      $("url-out").value = "";
+      setStatus("url-status", "解码失败：百分号编码不完整或不合法。", "err");
+    }
+  });
+
+  /* ---------- Timestamp ---------- */
+  function pad(n){ return (n < 10 ? "0" : "") + n; }
+  function fmtLocal(d){
+    return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()) + " " +
+           pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds());
+  }
+  function showDate(d){
+    var tz = "";
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch(e){}
+    var week = ["星期日","星期一","星期二","星期三","星期四","星期五","星期六"][d.getDay()];
+    $("ts-out").value = [
+      "本地时间：" + fmtLocal(d) + "（" + week + (tz ? " · " + tz : "") + "）",
+      "ISO 8601：" + d.toISOString(),
+      "UTC 时间：" + d.toUTCString(),
+      "时间戳（秒）：" + Math.floor(d.getTime() / 1000),
+      "时间戳（毫秒）：" + d.getTime()
+    ].join("\n");
+  }
+  $("ts-to-date").addEventListener("click", function(){
+    var raw = $("ts-in").value.trim();
+    if(!/^-?\d+$/.test(raw)){ setStatus("ts-status", "请输入整数时间戳，例如 1765987200。", "err"); return; }
+    var n = Number(raw), unit = $("ts-unit").value;
+    var ms = unit === "ms" ? n : unit === "s" ? n * 1000 : (Math.abs(n) < 1e11 ? n * 1000 : n);
+    var d = new Date(ms);
+    if(isNaN(d.getTime())){ setStatus("ts-status", "这个时间戳超出了可表示的日期范围。", "err"); return; }
+    showDate(d);
+    setStatus("ts-status", "已按" + (unit === "auto" ? (Math.abs(n) < 1e11 ? "秒" : "毫秒") + "（自动识别）" : unit === "s" ? "秒" : "毫秒") + "转换。", "ok");
+  });
+  $("date-to-ts").addEventListener("click", function(){
+    var v = $("dt-in").value;
+    if(!v){ setStatus("ts-status", "请先选择日期时间。", "err"); return; }
+    var d = new Date(v);
+    if(isNaN(d.getTime())){ setStatus("ts-status", "日期时间不合法。", "err"); return; }
+    showDate(d);
+    setStatus("ts-status", "转换完成（按本地时区解析）。", "ok");
+  });
+  $("ts-now").addEventListener("click", function(){
+    var now = new Date();
+    $("ts-in").value = Math.floor(now.getTime() / 1000);
+    $("ts-unit").value = "s";
+    $("dt-in").value = fmtLocal(now).replace(" ", "T");
+    showDate(now);
+    setStatus("ts-status", "已填入当前时间。", "ok");
+  });
+
+  /* ---------- Text stats & line ops ---------- */
+  function updateTextStats(){
+    var t = $("text-in").value;
+    var lines = t === "" ? [] : t.split(/\r\n|\r|\n/);
+    var words = t.match(/[\p{L}\p{N}]+/gu) || [];
+    var hanzi = t.match(/[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/g) || [];
+    var paras = t.split(/\n\s*\n/).filter(function(p){ return p.trim() !== ""; });
+    var uniq = {};
+    lines.forEach(function(l){ uniq[l] = true; });
+    $("st-chars").textContent = Array.from(t).length;
+    $("st-nospace").textContent = Array.from(t.replace(/\s/g, "")).length;
+    $("st-hanzi").textContent = hanzi.length;
+    $("st-words").textContent = words.length;
+    $("st-lines").textContent = lines.length;
+    $("st-paras").textContent = t.trim() === "" ? 0 : paras.length;
+    $("st-bytes").textContent = new TextEncoder().encode(t).length;
+    $("st-unique").textContent = t === "" ? 0 : Object.keys(uniq).length;
+  }
+  $("text-in").addEventListener("input", updateTextStats);
+  updateTextStats();
+  var textOps = {
+    "trim-lines": function(lines){ return lines.map(function(l){ return l.trim(); }); },
+    "drop-empty": function(lines){ return lines.filter(function(l){ return l.trim() !== ""; }); },
+    "dedupe": function(lines){
+      var seen = {}, out = [];
+      lines.forEach(function(l){ if(!seen[l]){ seen[l] = true; out.push(l); } });
+      return out;
+    },
+    "sort-asc": function(lines){ return lines.slice().sort(function(a,b){ return a.localeCompare(b, "zh-Hans-CN"); }); },
+    "sort-desc": function(lines){ return lines.slice().sort(function(a,b){ return b.localeCompare(a, "zh-Hans-CN"); }); },
+    "upper": function(lines){ return lines.map(function(l){ return l.toUpperCase(); }); },
+    "lower": function(lines){ return lines.map(function(l){ return l.toLowerCase(); }); }
+  };
+  var textOpNames = {
+    "trim-lines":"每行去首尾空格", "drop-empty":"去空行", "dedupe":"按行去重",
+    "sort-asc":"排序 A→Z", "sort-desc":"排序 Z→A", "upper":"转大写", "lower":"转小写"
+  };
+  $$("[data-text-op]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var t = $("text-in").value;
+      if(t === ""){ setStatus("text-status", "请先输入文本。", "err"); return; }
+      var op = btn.getAttribute("data-text-op");
+      var result = textOps[op](t.split(/\r\n|\r|\n/));
+      $("text-out").value = result.join("\n");
+      setStatus("text-status", "已完成「" + textOpNames[op] + "」，共 " + result.length + " 行。", "ok");
+    });
+  });
+
+  /* ---------- Color ---------- */
+  function rgbToHsl(r, g, b){
+    r /= 255; g /= 255; b /= 255;
+    var max = Math.max(r,g,b), min = Math.min(r,g,b), h = 0, s = 0, l = (max + min) / 2;
+    if(max !== min){
+      var d = max - min;
+      s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+      if(max === r) h = (g - b) / d + (g < b ? 6 : 0);
+      else if(max === g) h = (b - r) / d + 2;
+      else h = (r - g) / d + 4;
+      h *= 60;
+    }
+    return [Math.round(h), Math.round(s * 100), Math.round(l * 100)];
+  }
+  function hslToRgb(h, s, l){
+    h = ((h % 360) + 360) % 360 / 360; s /= 100; l /= 100;
+    function hue(p, q, t){
+      if(t < 0) t += 1; if(t > 1) t -= 1;
+      if(t < 1/6) return p + (q - p) * 6 * t;
+      if(t < 1/2) return q;
+      if(t < 2/3) return p + (q - p) * (2/3 - t) * 6;
+      return p;
+    }
+    if(s === 0){ var v = Math.round(l * 255); return [v, v, v]; }
+    var q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
+    return [Math.round(hue(p,q,h+1/3)*255), Math.round(hue(p,q,h)*255), Math.round(hue(p,q,h-1/3)*255)];
+  }
+  function parseColor(raw){
+    var s = raw.trim().toLowerCase();
+    var m = s.match(/^#?([0-9a-f]{3}|[0-9a-f]{6})$/);
+    if(m){
+      var hex = m[1];
+      if(hex.length === 3) hex = hex.split("").map(function(c){ return c + c; }).join("");
+      return [parseInt(hex.slice(0,2),16), parseInt(hex.slice(2,4),16), parseInt(hex.slice(4,6),16)];
+    }
+    m = s.match(/^rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)$/);
+    if(m){
+      var rgb = [Number(m[1]), Number(m[2]), Number(m[3])];
+      if(rgb.some(function(v){ return v > 255; })) return null;
+      return rgb;
+    }
+    m = s.match(/^hsl\(\s*(\d{1,3})\s*,\s*(\d{1,3})%\s*,\s*(\d{1,3})%\s*\)$/);
+    if(m){
+      if(Number(m[2]) > 100 || Number(m[3]) > 100) return null;
+      return hslToRgb(Number(m[1]), Number(m[2]), Number(m[3]));
+    }
+    return null;
+  }
+  function convertColor(fromPicker){
+    var raw = fromPicker ? $("color-picker").value : $("color-in").value;
+    if(!raw.trim()){ setStatus("color-status", "请输入颜色值，例如 #0f766e。", "err"); return; }
+    var rgb = parseColor(raw);
+    if(!rgb){
+      setStatus("color-status", "无法识别这个颜色。支持 #RGB、#RRGGBB、rgb(r, g, b)、hsl(h, s%, l%)。", "err");
+      return;
+    }
+    var hex = "#" + rgb.map(function(v){ return ("0" + v.toString(16)).slice(-2); }).join("").toUpperCase();
+    var hsl = rgbToHsl(rgb[0], rgb[1], rgb[2]);
+    var lum = (0.2126*rgb[0] + 0.7152*rgb[1] + 0.0722*rgb[2]) / 255;
+    var textOn = lum > 0.6 ? "#17202A（深色文字）" : "#FFFFFF（白色文字）";
+    $("color-in").value = hex.toLowerCase();
+    $("color-picker").value = hex.toLowerCase();
+    var sw = $("color-swatch");
+    sw.style.background = hex;
+    sw.style.color = lum > 0.6 ? "#17202a" : "#ffffff";
+    sw.textContent = hex;
+    $("color-out").value = [
+      "HEX：" + hex,
+      "RGB：rgb(" + rgb.join(", ") + ")",
+      "HSL：hsl(" + hsl[0] + ", " + hsl[1] + "%, " + hsl[2] + "%)",
+      "底色上建议文字：" + textOn
+    ].join("\n");
+    setStatus("color-status", "转换完成。", "ok");
+  }
+  $("color-convert").addEventListener("click", function(){ convertColor(false); });
+  $("color-in").addEventListener("change", function(){ convertColor(false); });
+  $("color-picker").addEventListener("input", function(){ convertColor(true); });
+  convertColor(false);
+  setStatus("color-status", "");
+
+  /* ---------- Password ---------- */
+  function syncPwdLen(v){
+    v = Math.max(8, Math.min(64, Math.round(Number(v) || 16)));
+    $("pwd-len").value = v; $("pwd-len-num").value = v; $("pwd-len-label").textContent = v;
+    return v;
+  }
+  $("pwd-len").addEventListener("input", function(){ syncPwdLen(this.value); });
+  $("pwd-len-num").addEventListener("change", function(){ syncPwdLen(this.value); });
+  function randInt(max){
+    var limit = Math.floor(0x100000000 / max) * max;
+    var buf = new Uint32Array(1), x;
+    do { crypto.getRandomValues(buf); x = buf[0]; } while(x >= limit);
+    return x % max;
+  }
+  $("pwd-gen").addEventListener("click", function(){
+    var sets = [];
+    if($("pwd-lower").checked) sets.push("abcdefghjkmnpqrstuvwxyz" + ($("pwd-ambiguous").checked ? "" : "ilo"));
+    if($("pwd-upper").checked) sets.push("ABCDEFGHJKMNPQRSTUVWXYZ" + ($("pwd-ambiguous").checked ? "" : "ILO"));
+    if($("pwd-digit").checked) sets.push("23456789" + ($("pwd-ambiguous").checked ? "" : "01"));
+    if($("pwd-symbol").checked) sets.push("!@#$%^&*()-_=+[]{};:,.?~");
+    if(!sets.length){ setStatus("pwd-status", "请至少勾选一类字符。", "err"); return; }
+    var len = syncPwdLen($("pwd-len-num").value);
+    var pool = sets.join("");
+    var chars = sets.map(function(s){ return s[randInt(s.length)]; });
+    while(chars.length < len) chars.push(pool[randInt(pool.length)]);
+    for(var i = chars.length - 1; i > 0; i--){
+      var j = randInt(i + 1), tmp = chars[i]; chars[i] = chars[j]; chars[j] = tmp;
+    }
+    $("pwd-out").value = chars.join("");
+    var bits = Math.round(len * Math.log2(pool.length));
+    var level = bits < 50 ? "偏弱" : bits < 75 ? "中等" : bits < 100 ? "强" : "很强";
+    $("pwd-meter").style.width = Math.min(100, bits) + "%";
+    setStatus("pwd-status", "已生成 · 约 " + bits + " bit 熵，强度：" + level + "。请存入密码管理器。", "ok");
+  });
+
+  /* ---------- UUID ---------- */
+  function uuid4(){
+    if(crypto.randomUUID) return crypto.randomUUID();
+    var b = new Uint8Array(16);
+    crypto.getRandomValues(b);
+    b[6] = (b[6] & 0x0f) | 0x40;
+    b[8] = (b[8] & 0x3f) | 0x80;
+    var hex = Array.prototype.map.call(b, function(v){ return ("0" + v.toString(16)).slice(-2); }).join("");
+    return hex.slice(0,8) + "-" + hex.slice(8,12) + "-" + hex.slice(12,16) + "-" + hex.slice(16,20) + "-" + hex.slice(20);
+  }
+  $("uuid-gen").addEventListener("click", function(){
+    var count = Math.max(1, Math.min(50, Math.round(Number($("uuid-count").value) || 1)));
+    $("uuid-count").value = count;
+    var list = [];
+    for(var i = 0; i < count; i++){
+      var u = uuid4();
+      if($("uuid-nohyphen").checked) u = u.replace(/-/g, "");
+      if($("uuid-upper").checked) u = u.toUpperCase();
+      list.push(u);
+    }
+    $("uuid-out").value = list.join("\n");
+    setStatus("uuid-status", "已生成 " + count + " 个 UUID v4。", "ok");
+  });
+
+  /* ---------- Hash ---------- */
+  $("hash-gen").addEventListener("click", function(){
+    var text = $("hash-in").value;
+    if(text === ""){ setStatus("hash-status", "请先输入要计算哈希的文本。", "err"); return; }
+    if(!crypto.subtle || !crypto.subtle.digest){
+      setStatus("hash-status", "当前浏览器环境不支持 Web Crypto，请通过 HTTPS 或 localhost 打开本页。", "err");
+      return;
+    }
+    var algo = $("hash-algo").value;
+    setStatus("hash-status", "计算中…");
+    crypto.subtle.digest(algo, new TextEncoder().encode(text)).then(function(buf){
+      var hex = Array.prototype.map.call(new Uint8Array(buf), function(v){
+        return ("0" + v.toString(16)).slice(-2);
+      }).join("");
+      $("hash-out").value = hex;
+      setStatus("hash-status", algo + " 计算完成，共 " + hex.length + " 个十六进制字符。", "ok");
+    }).catch(function(e){
+      setStatus("hash-status", "计算失败：" + e.message, "err");
+    });
+  });
+
+  /* ---------- README ---------- */
+  var README = [
+    "# 轻工具箱 · Pocket Tools",
+    "",
+    "一个单文件 HTML 工具站：把日常开发与办公里最常用的小工具，装进一个 `index.html`。不用安装、不用注册、不需要构建步骤，下载下来双击就能用，也可以直接部署到 GitHub Pages。",
+    "",
+    "## 功能一览",
+    "",
+    "| 工具 | 说明 |",
+    "| --- | --- |",
+    "| JSON 格式化 | 格式化、压缩、语法校验，并提示结构类型 |",
+    "| Base64 编解码 | UTF-8 安全，中文与 emoji 不乱码 |",
+    "| URL 组件编解码 | 对查询参数等组件做百分号编码 / 解码 |",
+    "| 时间戳与日期互转 | 秒 / 毫秒自动识别，显示本地时间、ISO 8601 与 UTC |",
+    "| 文本统计与按行整理 | 字数 / 行数 / 字节统计，去空行、去重、排序、大小写转换 |",
+    "| 颜色转换 | HEX / RGB / HSL 互转，附预览与文字色建议 |",
+    "| 随机密码生成 | 使用浏览器加密随机源，可调长度与字符类别 |",
+    "| UUID v4 生成 | 批量生成，可选大写与去连字符 |",
+    "| 文本哈希 | SHA-256 / 384 / 512 / 1 摘要计算 |",
+    "",
+    "另外还支持：工具搜索、分类切换、一键复制、清空、错误提示、深色 / 浅色主题切换，移动端响应式布局与基本无障碍标签。",
+    "",
+    "## 隐私说明",
+    "",
+    "- **所有计算在浏览器本地完成**，输入内容不会上传到任何服务器。",
+    "- 页面不加载 CDN、字体、图片、统计脚本或任何第三方请求。",
+    "- 不保存用户输入；唯一写入浏览器本地存储（localStorage）的是深色 / 浅色主题偏好。",
+    "- 断网或离线打开本地文件时，全部工具仍可正常使用（哈希功能需要浏览器支持 Web Crypto，HTTPS、localhost 或本地文件环境下可用）。",
+    "",
+    "## 快速开始",
+    "",
+    "### 本地使用",
+    "",
+    "直接用浏览器打开 `index.html` 即可，无需任何依赖。",
+    "",
+    "### 部署到 GitHub Pages",
+    "",
+    "1. 新建一个 GitHub 仓库，把 `index.html` 和本 `README.md` 放到仓库根目录并提交。",
+    "2. 打开仓库的 **Settings → Pages**。",
+    "3. 在 **Build and deployment** 中选择 **Deploy from a branch**，分支选 `main`、目录选 `/ (root)`，保存。",
+    "4. 等待一两分钟，页面会发布在 `https://<你的用户名>.github.io/<仓库名>/`。",
+    "",
+    "## 技术说明",
+    "",
+    "- 单个 HTML 文件，内联 CSS 与 JavaScript，零外部依赖。",
+    "- 使用原生 Web API：`TextEncoder` / `TextDecoder` 处理 UTF-8，`crypto.getRandomValues` 生成密码与 UUID，`crypto.subtle.digest` 计算哈希。",
+    "- 界面为中文，适配桌面与移动端，并支持键盘焦点与屏幕阅读器的状态播报。",
+    "",
+    "## 合理使用",
+    "",
+    "本项目仅供日常开发、办公与学习使用。请勿将本工具用于钓鱼、冒充、垃圾信息、绕过安全措施等违规用途；使用时请遵守所在平台（如 GitHub）的服务条款与可接受使用政策。生成的密码请存入密码管理器，不要与他人分享，也不要在多个网站重复使用。",
+    "",
+    "## 参与贡献",
+    "",
+    "欢迎提交 Issue 或 Pull Request：报告问题、建议新工具、改进无障碍与移动端体验都可以。请保持「单文件、零依赖、本地运行」这三个原则。",
+    "",
+    "## 许可证",
+    "",
+    "本项目以 MIT 许可证发布，详见仓库中的 `LICENSE` 文件（如尚未添加，可自行补充 MIT 许可证文本）。",
+    ""
+  ].join("\n");
+
+  $("readme-text").textContent = README;
+  $("readme-copy").addEventListener("click", function(){
+    var card = $("readme");
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(README).then(
+        function(){ setStatus("readme-status", "README 内容已复制，粘贴到仓库的 README.md 即可。", "ok"); },
+        function(){ setStatus("readme-status", "复制失败，可展开下方预览手动全选复制。", "err"); }
+      );
+    } else {
+      setStatus("readme-status", "当前环境不支持自动复制，可展开下方预览手动全选复制。", "err");
+    }
+    void card;
+  });
+  $("readme-download").addEventListener("click", function(){
+    var blob = new Blob([README], {type: "text/markdown;charset=utf-8"});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "README.md";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+    setStatus("readme-status", "已下载 README.md，与 index.html 一起放进仓库根目录即可。", "ok");
+  });
+})();
+</script>
+</body>
+</html>
